@@ -13,16 +13,11 @@ Type any U.S.-listed company (a ticker like `CAT` or a name like "Caterpillar") 
 
 Built by **Kacper Szyller** (University of Notre Dame), designed and developed with AI coding tools (Claude, by Anthropic).
 
-▶️ **Demo video (full app running):** _link coming_
-
 ---
 
 ## ⚠️ About this repository: API keys are not included
 
-The app runs on live data services that require **personal API keys** (Financial Modeling Prep, FRED and, optionally, Anthropic's Claude API). For security, **no keys are included here**, so the code alone can't show the app's full capabilities. To see it working end to end:
-
-- **Watch the demo video** above, and/or
-- **Open the real output** in [`examples/CAT_2026-12-01`](examples/CAT_2026-12-01): a complete, unedited run on Caterpillar (valuation model, research report, pitch deck, sources document and football-field chart).
+The app runs on live data services that require **personal API keys** (Financial Modeling Prep, FRED and, optionally, Anthropic's Claude API). For security, **no keys are included here**, so the code alone can't show the app's full capabilities. To see what it produces end to end, **open the real output** in [`examples/CAT_2026-12-01`](examples/CAT_2026-12-01), a complete, unedited run on Caterpillar (valuation model, research report, pitch deck, sources document and football-field chart).
 
 ---
 

@@ -1,0 +1,123 @@
+table Peers
+	lineageTag: 68b298a6-06a4-532a-8dbf-d8bb0eb4838d
+
+	measure 'EV / EBITDA' = VAR r = [Current Run] RETURN CALCULATE(AVERAGE(Peers[EV_EBITDA]), Peers[RunID] = r)
+		formatString: 0.0x
+		lineageTag: 9a41b3f5-e629-5a4f-a917-6aa0e5502924
+
+	measure 'EV / Revenue' = VAR r = [Current Run] RETURN CALCULATE(AVERAGE(Peers[EV_Revenue]), Peers[RunID] = r)
+		formatString: 0.0x
+		lineageTag: bf7e7b4f-70fc-567f-b4b4-6a0ccd1e9c73
+
+	measure 'P / E' = VAR r = [Current Run] RETURN CALCULATE(AVERAGE(Peers[PE]), Peers[RunID] = r)
+		formatString: 0.0x
+		lineageTag: 750a3898-3e02-57d4-bb62-697c18d32c06
+
+	measure 'Peer Market Cap ($mm)' = VAR r = [Current Run] RETURN CALCULATE(SUM(Peers[MarketCap]), Peers[RunID] = r)
+		formatString: \$#,##0
+		lineageTag: 6f62815f-88b5-5bb2-8757-fb6a3aaa9457
+
+	measure 'EBITDA Margin (peers)' = VAR r = [Current Run] RETURN CALCULATE(AVERAGE(Peers[EBITDAMargin]), Peers[RunID] = r)
+		formatString: 0.0%
+		lineageTag: 3a28868d-ff19-5044-b102-bdbb739b9dcb
+
+	measure 'Revenue Growth (peers)' = VAR r = [Current Run] RETURN CALCULATE(AVERAGE(Peers[RevenueGrowth]), Peers[RunID] = r)
+		formatString: 0.0%
+		lineageTag: df54fad3-2a39-5387-acde-13b3dbb1d5ab
+
+	measure 'Peer Name' = VAR r = [Current Run] RETURN CALCULATE(MAX(Peers[Name]), Peers[RunID] = r)
+		lineageTag: 7f639b02-d72d-5c41-b0bb-91055c66c4d3
+
+	column RunID
+		dataType: string
+		lineageTag: 1f9d6874-f97a-5ad9-9aad-08365fdb374a
+		summarizeBy: none
+		sourceColumn: RunID
+
+	column Ticker
+		dataType: string
+		lineageTag: c80c74f3-24ea-5f39-b5ba-6fbc20cf90b6
+		summarizeBy: none
+		sourceColumn: Ticker
+
+	column Name
+		dataType: string
+		lineageTag: 537b2de9-6fb3-5b67-895b-6dbb6b35aa14
+		summarizeBy: none
+		sourceColumn: Name
+
+	column IsTarget
+		dataType: boolean
+		lineageTag: ea99d66d-a82f-5335-99fd-066192c10ad3
+		summarizeBy: none
+		sourceColumn: IsTarget
+
+	column MarketCap
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 758300a0-3b1b-5bbf-81eb-d96cc5db5b8c
+		summarizeBy: none
+		sourceColumn: MarketCap
+
+	column EnterpriseValue
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: ced0faab-00b4-5781-a207-4f66ecc0c18d
+		summarizeBy: none
+		sourceColumn: EnterpriseValue
+
+	column EV_Revenue
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 18410e88-7bc6-58ed-bdb5-2d449ab8eb7b
+		summarizeBy: none
+		sourceColumn: EV_Revenue
+
+	column EV_EBITDA
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 62d2884e-9a65-5baf-92cc-bf516927ed74
+		summarizeBy: none
+		sourceColumn: EV_EBITDA
+
+	column PE
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 8c9f512a-533c-541e-979e-43fa8d628e39
+		summarizeBy: none
+		sourceColumn: PE
+
+	column RevenueGrowth
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 7061c988-384a-5a59-bcbb-3fa2d8ea783f
+		summarizeBy: none
+		sourceColumn: RevenueGrowth
+
+	column EBITDAMargin
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: d9d24283-a549-5b26-8ad3-74e9f2183342
+		summarizeBy: none
+		sourceColumn: EBITDAMargin
+
+	column Beta
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: db7f4b28-1e6d-5c84-9d99-3dffd3609387
+		summarizeBy: none
+		sourceColumn: Beta
+
+	partition Peers = m
+		mode: import
+		source =
+				let
+				    Source = Folder.Files(OutputsFolder),
+				    Files = Table.SelectRows(Source, each Text.Contains([Name], "_PBI_Peers_") and Text.Lower([Extension]) = ".csv"),
+				    Parsed = Table.AddColumn(Files, "Data", each Table.PromoteHeaders(Csv.Document([Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = true])),
+				    Empty = #table({"RunID", "Ticker", "Name", "IsTarget", "MarketCap", "EnterpriseValue", "EV_Revenue", "EV_EBITDA", "PE", "RevenueGrowth", "EBITDAMargin", "Beta"}, {}),
+				    Combined = if Table.RowCount(Parsed) = 0 then Empty else Table.Combine(Parsed[Data]),
+				    Typed = Table.TransformColumnTypes(Combined, {{"RunID", type text}, {"Ticker", type text}, {"Name", type text}, {"IsTarget", type logical}, {"MarketCap", type number}, {"EnterpriseValue", type number}, {"EV_Revenue", type number}, {"EV_EBITDA", type number}, {"PE", type number}, {"RevenueGrowth", type number}, {"EBITDAMargin", type number}, {"Beta", type number}}, "en-US")
+				in
+				    Typed
+

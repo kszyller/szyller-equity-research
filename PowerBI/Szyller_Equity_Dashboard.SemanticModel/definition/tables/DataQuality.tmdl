@@ -1,0 +1,61 @@
+table DataQuality
+	lineageTag: aa14d2d3-8371-557e-95d8-deb750bc47dc
+
+	measure Flags = VAR r = [Current Run] RETURN CALCULATE(COUNTROWS(DataQuality), DataQuality[RunID] = r)
+		formatString: 0
+		lineageTag: ab9f20d0-d986-576b-9b96-128470c4561b
+
+	measure 'Flag Message' = VAR r = [Current Run] RETURN CALCULATE(MAX(DataQuality[Message]), DataQuality[RunID] = r)
+		lineageTag: ad448e53-56a3-568e-88c6-428664f5d02e
+
+	column RunID
+		dataType: string
+		lineageTag: 6b44d423-4bf8-5bd0-9e33-12b024a2e9d9
+		summarizeBy: none
+		sourceColumn: RunID
+
+	column FlagNo
+		dataType: int64
+		lineageTag: 0b55cb3f-8843-51a6-b237-bd93cdda879b
+		summarizeBy: none
+		sourceColumn: FlagNo
+
+	column Severity
+		dataType: string
+		lineageTag: 2169747f-7014-53c8-8fe7-86ab44b366fa
+		summarizeBy: none
+		sourceColumn: Severity
+		sortByColumn: SeverityOrder
+
+	column SeverityOrder
+		dataType: int64
+		lineageTag: 2726d9e4-a1a0-5326-85e4-b4a31886c56e
+		summarizeBy: none
+		sourceColumn: SeverityOrder
+		isHidden
+
+	column Topic
+		dataType: string
+		lineageTag: 0d6fdafe-b531-54ac-9c60-85867c02964e
+		summarizeBy: none
+		sourceColumn: Topic
+
+	column Message
+		dataType: string
+		lineageTag: fb216a06-8fb6-5a0b-bf6e-444545788897
+		summarizeBy: none
+		sourceColumn: Message
+
+	partition DataQuality = m
+		mode: import
+		source =
+				let
+				    Source = Folder.Files(OutputsFolder),
+				    Files = Table.SelectRows(Source, each Text.Contains([Name], "_PBI_DataQuality_") and Text.Lower([Extension]) = ".csv"),
+				    Parsed = Table.AddColumn(Files, "Data", each Table.PromoteHeaders(Csv.Document([Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = true])),
+				    Empty = #table({"RunID", "FlagNo", "Severity", "SeverityOrder", "Topic", "Message"}, {}),
+				    Combined = if Table.RowCount(Parsed) = 0 then Empty else Table.Combine(Parsed[Data]),
+				    Typed = Table.TransformColumnTypes(Combined, {{"RunID", type text}, {"FlagNo", Int64.Type}, {"Severity", type text}, {"SeverityOrder", Int64.Type}, {"Topic", type text}, {"Message", type text}}, "en-US")
+				in
+				    Typed
+

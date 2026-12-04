@@ -1,0 +1,83 @@
+table Financials
+	lineageTag: c1b68783-4994-5a48-896a-0000aa230300
+
+	measure 'Revenue ($mm)' = VAR r = [Current Run] RETURN CALCULATE(SUM(Financials[Value]), Financials[RunID] = r, Financials[Metric] = "Revenue")
+		formatString: \$#,##0
+		lineageTag: 36bc68fa-7e44-50e0-bf60-604ba7b82b26
+
+	measure 'EBITDA ($mm)' = VAR r = [Current Run] RETURN CALCULATE(SUM(Financials[Value]), Financials[RunID] = r, Financials[Metric] = "EBITDA")
+		formatString: \$#,##0
+		lineageTag: 580c33e0-a543-515f-9a31-5cb83d875302
+
+	measure 'EBITDA Margin' = VAR r = [Current Run] RETURN CALCULATE(SUM(Financials[Value]), Financials[RunID] = r, Financials[Metric] = "EBITDA margin")
+		formatString: 0.0%
+		lineageTag: 172cb8c5-a561-50d1-8418-8811c5f400c0
+
+	measure 'Unlevered FCF ($mm)' = VAR r = [Current Run] RETURN CALCULATE(SUM(Financials[Value]), Financials[RunID] = r, Financials[Metric] = "Unlevered free cash flow")
+		formatString: \$#,##0
+		lineageTag: 16b7ac11-9302-5fa5-a5e7-c8ec0110dc0d
+
+	measure 'Financial Value' = VAR r = [Current Run] RETURN CALCULATE(SUM(Financials[Value]), Financials[RunID] = r)
+		formatString: #,##0.0
+		lineageTag: 5f9e3d63-9ea6-5f35-acc8-b2c04320f690
+
+	column RunID
+		dataType: string
+		lineageTag: e99eb898-7874-5107-afb8-8dabc74e87d2
+		summarizeBy: none
+		sourceColumn: RunID
+
+	column FiscalYear
+		dataType: string
+		lineageTag: cb6b550b-e57a-5b5b-ae7b-39fe71d18217
+		summarizeBy: none
+		sourceColumn: FiscalYear
+		sortByColumn: YearNum
+
+	column YearNum
+		dataType: int64
+		lineageTag: fb07c3c8-83b0-5588-a986-b855328472ad
+		summarizeBy: none
+		sourceColumn: YearNum
+		isHidden
+
+	column Type
+		dataType: string
+		lineageTag: ed5d0c63-63f9-5e82-9d56-809ec17e4cda
+		summarizeBy: none
+		sourceColumn: Type
+
+	column Metric
+		dataType: string
+		lineageTag: 18717502-86a0-5d0d-a410-e45dbccd86b1
+		summarizeBy: none
+		sourceColumn: Metric
+		sortByColumn: MetricOrder
+
+	column MetricOrder
+		dataType: int64
+		lineageTag: f9026482-ff78-5c0a-900c-4a67b20f77cb
+		summarizeBy: none
+		sourceColumn: MetricOrder
+		isHidden
+
+	column Value
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 8ebcc4de-395c-57a0-91e8-e046ccc398d9
+		summarizeBy: none
+		sourceColumn: Value
+
+	partition Financials = m
+		mode: import
+		source =
+				let
+				    Source = Folder.Files(OutputsFolder),
+				    Files = Table.SelectRows(Source, each Text.Contains([Name], "_PBI_Financials_") and Text.Lower([Extension]) = ".csv"),
+				    Parsed = Table.AddColumn(Files, "Data", each Table.PromoteHeaders(Csv.Document([Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = true])),
+				    Empty = #table({"RunID", "FiscalYear", "YearNum", "Type", "Metric", "MetricOrder", "Value"}, {}),
+				    Combined = if Table.RowCount(Parsed) = 0 then Empty else Table.Combine(Parsed[Data]),
+				    Typed = Table.TransformColumnTypes(Combined, {{"RunID", type text}, {"FiscalYear", type text}, {"YearNum", Int64.Type}, {"Type", type text}, {"Metric", type text}, {"MetricOrder", Int64.Type}, {"Value", type number}}, "en-US")
+				in
+				    Typed
+

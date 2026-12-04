@@ -1,0 +1,51 @@
+table PriceHistory
+	lineageTag: b9672c3c-7aa7-525f-be20-d922a7204bf1
+
+	measure 'Close Price' = VAR r = [Current Run] RETURN CALCULATE(SUM(PriceHistory[Close]), PriceHistory[RunID] = r)
+		formatString: \$#,##0.00
+		lineageTag: dba24d03-fb88-565b-a20a-636fa47fd1bc
+
+	measure 'S&P 500 (rebased)' = VAR r = [Current Run] RETURN CALCULATE(SUM(PriceHistory[SP500Rebased]), PriceHistory[RunID] = r)
+		formatString: \$#,##0.00
+		lineageTag: 861be1c7-003d-5f6d-bc54-6c4c0ec30518
+
+	column RunID
+		dataType: string
+		lineageTag: c08cb62d-d3e6-5744-9e67-8552bdbda8af
+		summarizeBy: none
+		sourceColumn: RunID
+
+	column Date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 1914c15b-0924-57cc-b223-8c1d3a8f3710
+		summarizeBy: none
+		sourceColumn: Date
+
+	column Close
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: fc3d4bfb-4265-5eba-ba6d-4f217485e405
+		summarizeBy: none
+		sourceColumn: Close
+
+	column SP500Rebased
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 99f97cb4-ae72-51e7-8a6c-fc84f5b74786
+		summarizeBy: none
+		sourceColumn: SP500Rebased
+
+	partition PriceHistory = m
+		mode: import
+		source =
+				let
+				    Source = Folder.Files(OutputsFolder),
+				    Files = Table.SelectRows(Source, each Text.Contains([Name], "_PBI_PriceHistory_") and Text.Lower([Extension]) = ".csv"),
+				    Parsed = Table.AddColumn(Files, "Data", each Table.PromoteHeaders(Csv.Document([Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = true])),
+				    Empty = #table({"RunID", "Date", "Close", "SP500Rebased"}, {}),
+				    Combined = if Table.RowCount(Parsed) = 0 then Empty else Table.Combine(Parsed[Data]),
+				    Typed = Table.TransformColumnTypes(Combined, {{"RunID", type text}, {"Date", type date}, {"Close", type number}, {"SP500Rebased", type number}}, "en-US")
+				in
+				    Typed
+

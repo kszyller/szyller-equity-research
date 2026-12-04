@@ -1,0 +1,19 @@
+{
+  "name": "Szyller Navy",
+  "dataColors": [
+    "#1B2A47",
+    "#C9A227",
+    "#5B7DB1",
+    "#8FA9D6",
+    "#7F8C8D",
+    "#2E8B57",
+    "#B03A2E",
+    "#D4AC0D"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1B2A47",
+  "tableAccent": "#1B2A47",
+  "good": "#2E8B57",
+  "neutral": "#D4AC0D",
+  "bad": "#B03A2E"
+}

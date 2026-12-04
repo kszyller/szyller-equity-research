@@ -1,0 +1,41 @@
+table Checks
+	lineageTag: 663e1391-7d7f-5e00-a408-f4a51d3ce574
+
+	measure 'Check Count' = VAR r = [Current Run] RETURN CALCULATE(COUNTROWS(Checks), Checks[RunID] = r)
+		formatString: 0
+		lineageTag: 3c50900d-baf3-5c66-88c0-eaa5ad20e336
+
+	measure 'Check Result' = VAR r = [Current Run] RETURN CALCULATE(MAX(Checks[Result]), Checks[RunID] = r)
+		lineageTag: 7daf5b24-6479-5918-878d-5c62e49ae037
+
+	column RunID
+		dataType: string
+		lineageTag: 08b7d973-f494-5aac-8a9b-6e892a814023
+		summarizeBy: none
+		sourceColumn: RunID
+
+	column Check
+		dataType: string
+		lineageTag: debff59b-e7a9-56f6-973e-3bfbd1f9c1bd
+		summarizeBy: none
+		sourceColumn: Check
+
+	column Result
+		dataType: string
+		lineageTag: b05791ac-ccc4-514e-8d31-4e807fa84a40
+		summarizeBy: none
+		sourceColumn: Result
+
+	partition Checks = m
+		mode: import
+		source =
+				let
+				    Source = Folder.Files(OutputsFolder),
+				    Files = Table.SelectRows(Source, each Text.Contains([Name], "_PBI_Checks_") and Text.Lower([Extension]) = ".csv"),
+				    Parsed = Table.AddColumn(Files, "Data", each Table.PromoteHeaders(Csv.Document([Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = true])),
+				    Empty = #table({"RunID", "Check", "Result"}, {}),
+				    Combined = if Table.RowCount(Parsed) = 0 then Empty else Table.Combine(Parsed[Data]),
+				    Typed = Table.TransformColumnTypes(Combined, {{"RunID", type text}, {"Check", type text}, {"Result", type text}}, "en-US")
+				in
+				    Typed
+

@@ -1,0 +1,3 @@
+/// Folder that holds the app's run folders (outputs). Change it under Transform data > Manage parameters.
+expression OutputsFolder = "C:\PATH\TO\szyller-equity-research\outputs" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 9105374f-7c20-5c27-a106-4a47e45b09c4

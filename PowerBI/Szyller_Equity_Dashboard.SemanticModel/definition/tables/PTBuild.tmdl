@@ -1,0 +1,69 @@
+table PTBuild
+	lineageTag: cddb5594-9d38-555f-8bb5-52937f2d55fe
+
+	measure 'Method Value' = VAR r = [Current Run] RETURN CALCULATE(SUM(PTBuild[Value]), PTBuild[RunID] = r)
+		formatString: \$#,##0.00
+		lineageTag: ca194221-32e5-57d8-b1f2-d63f0148f582
+
+	measure 'Method Weight' = VAR r = [Current Run] RETURN CALCULATE(SUM(PTBuild[Weight]), PTBuild[RunID] = r)
+		formatString: 0%
+		lineageTag: fd1c5144-bc61-5986-998c-714e5625cf46
+
+	measure 'PT Contribution' = VAR r = [Current Run] RETURN CALCULATE(SUM(PTBuild[Contribution]), PTBuild[RunID] = r)
+		formatString: \$#,##0.00
+		lineageTag: 8a66ff3e-cefe-528c-a5c8-2bae6af98a02
+
+	column RunID
+		dataType: string
+		lineageTag: ec426597-dda4-5d75-9113-4d5978941e34
+		summarizeBy: none
+		sourceColumn: RunID
+
+	column Method
+		dataType: string
+		lineageTag: 126b8636-5b72-5fc5-b0d9-f45d82c2da61
+		summarizeBy: none
+		sourceColumn: Method
+		sortByColumn: SortOrder
+
+	column SortOrder
+		dataType: int64
+		lineageTag: 1813bc38-e2a9-5531-889b-ca3345a1f39c
+		summarizeBy: none
+		sourceColumn: SortOrder
+		isHidden
+
+	column Value
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 2086178f-5fba-55b6-b8c9-e814b1286f89
+		summarizeBy: none
+		sourceColumn: Value
+
+	column Weight
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: d8c106fc-14ec-51de-a59e-33d26b887a5c
+		summarizeBy: none
+		sourceColumn: Weight
+
+	column Contribution
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 29fe3427-81cc-507a-96c2-31bf7a6e4495
+		summarizeBy: none
+		sourceColumn: Contribution
+
+	partition PTBuild = m
+		mode: import
+		source =
+				let
+				    Source = Folder.Files(OutputsFolder),
+				    Files = Table.SelectRows(Source, each Text.Contains([Name], "_PBI_PTBuild_") and Text.Lower([Extension]) = ".csv"),
+				    Parsed = Table.AddColumn(Files, "Data", each Table.PromoteHeaders(Csv.Document([Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = true])),
+				    Empty = #table({"RunID", "Method", "SortOrder", "Value", "Weight", "Contribution"}, {}),
+				    Combined = if Table.RowCount(Parsed) = 0 then Empty else Table.Combine(Parsed[Data]),
+				    Typed = Table.TransformColumnTypes(Combined, {{"RunID", type text}, {"Method", type text}, {"SortOrder", Int64.Type}, {"Value", type number}, {"Weight", type number}, {"Contribution", type number}}, "en-US")
+				in
+				    Typed
+

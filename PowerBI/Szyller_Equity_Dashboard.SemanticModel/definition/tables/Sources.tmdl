@@ -1,0 +1,71 @@
+table Sources
+	lineageTag: 03e53d6e-03e2-5862-bc7a-edd37a3518d0
+
+	measure 'Source Count' = VAR r = [Current Run] RETURN CALCULATE(COUNTROWS(Sources), Sources[RunID] = r)
+		formatString: 0
+		lineageTag: 6b246d41-6ecf-571e-aec4-422f1c7ba482
+
+	measure 'Source Title' = VAR r = [Current Run] RETURN CALCULATE(MAX(Sources[Title]), Sources[RunID] = r)
+		lineageTag: 4b25b71b-b38f-536f-ad10-cfd5eee6e69a
+
+	measure 'Source Provider' = VAR r = [Current Run] RETURN CALCULATE(MAX(Sources[Provider]), Sources[RunID] = r)
+		lineageTag: abb977c9-8869-50bd-9c6a-956b00c1b1cc
+
+	measure 'Source Link' = VAR r = [Current Run] RETURN CALCULATE(MAX(Sources[Link]), Sources[RunID] = r)
+		lineageTag: e1597245-c15d-5aca-843a-d38b45c80914
+
+	column RunID
+		dataType: string
+		lineageTag: d53de11e-3e3b-5d48-b175-eee7f373a637
+		summarizeBy: none
+		sourceColumn: RunID
+
+	column SourceID
+		dataType: int64
+		lineageTag: 328cfbfe-d286-5fa1-adb2-a3f8e576a6cb
+		summarizeBy: none
+		sourceColumn: SourceID
+
+	column Title
+		dataType: string
+		lineageTag: 933dcb12-9e94-5028-8995-2c67330d4395
+		summarizeBy: none
+		sourceColumn: Title
+
+	column Provider
+		dataType: string
+		lineageTag: 99e7c994-ac70-580b-b2da-e4552707c44d
+		summarizeBy: none
+		sourceColumn: Provider
+
+	column UsedFor
+		dataType: string
+		lineageTag: bfec6aab-fbc2-575b-a960-a60f0d11aa9c
+		summarizeBy: none
+		sourceColumn: UsedFor
+
+	column Link
+		dataType: string
+		lineageTag: a2bf2a8b-1479-5ed3-8964-4874a3dd432c
+		summarizeBy: none
+		sourceColumn: Link
+
+	column Accessed
+		dataType: string
+		lineageTag: b7d190f6-b7c2-5b35-91a6-e07b6e7ed81d
+		summarizeBy: none
+		sourceColumn: Accessed
+
+	partition Sources = m
+		mode: import
+		source =
+				let
+				    Source = Folder.Files(OutputsFolder),
+				    Files = Table.SelectRows(Source, each Text.Contains([Name], "_PBI_Sources_") and Text.Lower([Extension]) = ".csv"),
+				    Parsed = Table.AddColumn(Files, "Data", each Table.PromoteHeaders(Csv.Document([Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = true])),
+				    Empty = #table({"RunID", "SourceID", "Title", "Provider", "UsedFor", "Link", "Accessed"}, {}),
+				    Combined = if Table.RowCount(Parsed) = 0 then Empty else Table.Combine(Parsed[Data]),
+				    Typed = Table.TransformColumnTypes(Combined, {{"RunID", type text}, {"SourceID", Int64.Type}, {"Title", type text}, {"Provider", type text}, {"UsedFor", type text}, {"Link", type text}, {"Accessed", type text}}, "en-US")
+				in
+				    Typed
+

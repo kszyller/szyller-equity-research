@@ -1,0 +1,270 @@
+table Company
+	lineageTag: 1ea95d87-b055-5e0b-875a-5df3e7c84000
+
+	measure 'Current Run' = MAXX(TOPN(1, Company, Company[RunSeq], DESC), Company[RunID])
+		lineageTag: 2567d591-e488-5c61-9b07-8f0880a2d997
+
+	measure 'Current Company' = VAR r = [Current Run] RETURN MAXX(FILTER(ALL(Company), Company[RunID] = r), Company[Company] & " (" & Company[Ticker] & ")")
+		lineageTag: 42d11d34-0448-5c63-ae3a-8a45782564a9
+
+	measure Recommendation = VAR r = [Current Run] RETURN MAXX(FILTER(ALL(Company), Company[RunID] = r), Company[Rating])
+		lineageTag: a9c7752a-f043-579d-b133-1091cb55cebf
+
+	measure 'Share Price' = VAR r = [Current Run] RETURN MAXX(FILTER(ALL(Company), Company[RunID] = r), Company[Price])
+		formatString: \$#,##0.00
+		lineageTag: d11d63af-68a0-501e-af06-68398372f993
+
+	measure '12-Month Price Target' = VAR r = [Current Run] RETURN MAXX(FILTER(ALL(Company), Company[RunID] = r), Company[PriceTarget])
+		formatString: \$#,##0.00
+		lineageTag: 73a28a4f-7ba7-5528-b288-3c36e7a43f37
+
+	measure 'Expected Total Return' = VAR r = [Current Run] RETURN MAXX(FILTER(ALL(Company), Company[RunID] = r), Company[TotalReturn])
+		formatString: 0.0%
+		lineageTag: c535ba4c-93d7-5ad2-bcf6-a8959893815e
+
+	measure 'Market Cap ($mm)' = VAR r = [Current Run] RETURN MAXX(FILTER(ALL(Company), Company[RunID] = r), Company[MarketCap])
+		formatString: \$#,##0
+		lineageTag: b66dd01e-74a5-5326-aea6-7b8142c433f0
+
+	measure 'Discount Rate (WACC)' = VAR r = [Current Run] RETURN MAXX(FILTER(ALL(Company), Company[RunID] = r), Company[WACC])
+		formatString: 0.00%
+		lineageTag: 1215e807-782f-5749-b90e-540281a1c440
+
+	measure 'Primary Method' = VAR r = [Current Run] RETURN MAXX(FILTER(ALL(Company), Company[RunID] = r), Company[PrimaryMethod])
+		lineageTag: c69b04dd-4b85-508d-b506-c292fc365eb8
+
+	measure 'Valuation Date' = VAR r = [Current Run] RETURN MAXX(FILTER(ALL(Company), Company[RunID] = r), Company[ValuationDate])
+		formatString: mmm d, yyyy
+		lineageTag: 2780dd0f-54d4-502e-81bc-b7e6e34f8c4a
+
+	column RunID
+		dataType: string
+		lineageTag: e6c4e90d-2701-557c-977b-d6c7cef7cb07
+		summarizeBy: none
+		sourceColumn: RunID
+
+	column RunLabel
+		dataType: string
+		lineageTag: 259dafb1-73c7-5032-a31b-fa3401acf005
+		summarizeBy: none
+		sourceColumn: RunLabel
+
+	column RunSeq
+		dataType: int64
+		lineageTag: 2ce32f87-edcf-5cd1-b3c3-75fa5f897374
+		summarizeBy: none
+		sourceColumn: RunSeq
+		isHidden
+
+	column Ticker
+		dataType: string
+		lineageTag: 09dcb048-1515-5ff8-867f-f7893bcb086a
+		summarizeBy: none
+		sourceColumn: Ticker
+
+	column Company
+		dataType: string
+		lineageTag: eaa8b09e-5662-5ca2-abdb-66661783a613
+		summarizeBy: none
+		sourceColumn: Company
+
+	column Exchange
+		dataType: string
+		lineageTag: 98eb8239-a03b-5860-a7b7-d5e61e2641b4
+		summarizeBy: none
+		sourceColumn: Exchange
+
+	column Sector
+		dataType: string
+		lineageTag: 921bff11-5a8f-5f4d-a891-392a496a0eaa
+		summarizeBy: none
+		sourceColumn: Sector
+
+	column Industry
+		dataType: string
+		lineageTag: 1c8cdc3f-cfc1-5f06-84d3-6585e8e5f5ae
+		summarizeBy: none
+		sourceColumn: Industry
+
+	column CompanyType
+		dataType: string
+		lineageTag: c0960a38-2c2f-5433-bbe3-faa1e95683e0
+		summarizeBy: none
+		sourceColumn: CompanyType
+
+	column ValuationDate
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 44091e3c-beb2-5858-9064-ded35ce62ab0
+		summarizeBy: none
+		sourceColumn: ValuationDate
+
+	column Rating
+		dataType: string
+		lineageTag: 74ad40f8-4886-5e48-a010-410f59a08204
+		summarizeBy: none
+		sourceColumn: Rating
+
+	column Price
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 7b353afc-0101-5289-a878-17365724e473
+		summarizeBy: none
+		sourceColumn: Price
+
+	column PriceTarget
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: b9e6a1b8-b5ea-51e4-acfd-68f75a3304e3
+		summarizeBy: none
+		sourceColumn: PriceTarget
+
+	column TotalReturn
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: d5609e3c-6b8d-5276-b151-dd20235663f9
+		summarizeBy: none
+		sourceColumn: TotalReturn
+
+	column PriceUpside
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 2978bb8e-31f0-51e6-8f52-83f78a041ec2
+		summarizeBy: none
+		sourceColumn: PriceUpside
+
+	column FairValueToday
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 76fa4fec-a937-5135-86b1-7afb43f02fca
+		summarizeBy: none
+		sourceColumn: FairValueToday
+
+	column MarketCap
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 9cfc8b81-3e67-5f96-b86a-33e3b234d255
+		summarizeBy: none
+		sourceColumn: MarketCap
+
+	column EnterpriseValue
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 07a984b3-c40e-5564-8f57-fa0dcdc2f377
+		summarizeBy: none
+		sourceColumn: EnterpriseValue
+
+	column WACC
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 84ef7911-34b2-5c2c-a728-8a35cbf65a4f
+		summarizeBy: none
+		sourceColumn: WACC
+
+	column CostOfEquity
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 793d4417-d3eb-5192-bd19-3024e6bc605e
+		summarizeBy: none
+		sourceColumn: CostOfEquity
+
+	column Beta
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 1876ab1a-ae52-5ace-986f-c5b453114a72
+		summarizeBy: none
+		sourceColumn: Beta
+
+	column RiskFree
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: a959d26c-51fe-5661-9a95-ae9c84df0a8d
+		summarizeBy: none
+		sourceColumn: RiskFree
+
+	column ERP
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 48da72f1-dc44-5ab6-b098-33c5c4ddd690
+		summarizeBy: none
+		sourceColumn: ERP
+
+	column TerminalGrowth
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 27ffad3f-a9ea-5ded-87f6-d6e05a81ae77
+		summarizeBy: none
+		sourceColumn: TerminalGrowth
+
+	column ExitMultiple
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 21c35457-fab6-595e-86c3-c60ec10ca98c
+		summarizeBy: none
+		sourceColumn: ExitMultiple
+
+	column Low52
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: dba7a648-65db-5cf3-a916-f797e76efc97
+		summarizeBy: none
+		sourceColumn: Low52
+
+	column High52
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 12fe97fe-61c7-5002-a8e2-1098f7d492b0
+		summarizeBy: none
+		sourceColumn: High52
+
+	column AnalystLow
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 350b23d4-4925-5295-9ed5-5b8ac97862d0
+		summarizeBy: none
+		sourceColumn: AnalystLow
+
+	column AnalystHigh
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: f909fde1-9d63-5d7a-9406-e93bf052982c
+		summarizeBy: none
+		sourceColumn: AnalystHigh
+
+	column CompsBasis
+		dataType: string
+		lineageTag: 99e3a10c-62eb-555a-829e-baa20be71927
+		summarizeBy: none
+		sourceColumn: CompsBasis
+
+	column PrimaryMethod
+		dataType: string
+		lineageTag: d3cb4da7-08c7-5efe-9795-8ed99e1283df
+		summarizeBy: none
+		sourceColumn: PrimaryMethod
+
+	column ChecksStatus
+		dataType: string
+		lineageTag: 3449f2c8-3bc9-5242-a016-8b2e200cf460
+		summarizeBy: none
+		sourceColumn: ChecksStatus
+
+	column Author
+		dataType: string
+		lineageTag: 6e1292e3-b285-5894-b2bc-d32017d1a1bb
+		summarizeBy: none
+		sourceColumn: Author
+
+	partition Company = m
+		mode: import
+		source =
+				let
+				    Source = Folder.Files(OutputsFolder),
+				    Files = Table.SelectRows(Source, each Text.Contains([Name], "_PBI_Company_") and Text.Lower([Extension]) = ".csv"),
+				    Parsed = Table.AddColumn(Files, "Data", each Table.PromoteHeaders(Csv.Document([Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = true])),
+				    Empty = #table({"RunID", "RunLabel", "RunSeq", "Ticker", "Company", "Exchange", "Sector", "Industry", "CompanyType", "ValuationDate", "Rating", "Price", "PriceTarget", "TotalReturn", "PriceUpside", "FairValueToday", "MarketCap", "EnterpriseValue", "WACC", "CostOfEquity", "Beta", "RiskFree", "ERP", "TerminalGrowth", "ExitMultiple", "Low52", "High52", "AnalystLow", "AnalystHigh", "CompsBasis", "PrimaryMethod", "ChecksStatus", "Author"}, {}),
+				    Combined = if Table.RowCount(Parsed) = 0 then Empty else Table.Combine(Parsed[Data]),
+				    Typed = Table.TransformColumnTypes(Combined, {{"RunID", type text}, {"RunLabel", type text}, {"RunSeq", Int64.Type}, {"Ticker", type text}, {"Company", type text}, {"Exchange", type text}, {"Sector", type text}, {"Industry", type text}, {"CompanyType", type text}, {"ValuationDate", type date}, {"Rating", type text}, {"Price", type number}, {"PriceTarget", type number}, {"TotalReturn", type number}, {"PriceUpside", type number}, {"FairValueToday", type number}, {"MarketCap", type number}, {"EnterpriseValue", type number}, {"WACC", type number}, {"CostOfEquity", type number}, {"Beta", type number}, {"RiskFree", type number}, {"ERP", type number}, {"TerminalGrowth", type number}, {"ExitMultiple", type number}, {"Low52", type number}, {"High52", type number}, {"AnalystLow", type number}, {"AnalystHigh", type number}, {"CompsBasis", type text}, {"PrimaryMethod", type text}, {"ChecksStatus", type text}, {"Author", type text}}, "en-US")
+				in
+				    Typed
+

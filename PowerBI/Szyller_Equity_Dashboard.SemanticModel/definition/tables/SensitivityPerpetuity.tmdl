@@ -1,0 +1,63 @@
+table SensitivityPerpetuity
+	lineageTag: 0adca14c-d463-5077-9e9a-3be9534428bc
+
+	measure 'Price (Perpetuity)' = VAR r = [Current Run] RETURN CALCULATE(SUM(SensitivityPerpetuity[SharePrice]), SensitivityPerpetuity[RunID] = r)
+		formatString: \$#,##0
+		lineageTag: 6aca804a-3449-5c6d-a8fb-fd6f2f503c16
+
+	column RunID
+		dataType: string
+		lineageTag: b2c528b2-ee63-558b-905c-8c86e1966e62
+		summarizeBy: none
+		sourceColumn: RunID
+
+	column WACC
+		dataType: string
+		lineageTag: 382140f9-2ed4-5891-a537-f0e4aade2fa4
+		summarizeBy: none
+		sourceColumn: WACC
+		sortByColumn: WACCOrder
+
+	column WACCOrder
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 103bff0f-80b4-5ed9-b0bb-1ffa4cef412e
+		summarizeBy: none
+		sourceColumn: WACCOrder
+		isHidden
+
+	column Growth
+		dataType: string
+		lineageTag: 00a2df23-6cd6-543b-97af-62da6f3b4ada
+		summarizeBy: none
+		sourceColumn: Growth
+		sortByColumn: GrowthOrder
+
+	column GrowthOrder
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 8bfd1919-02b3-58fe-9c68-12d44bb4b76d
+		summarizeBy: none
+		sourceColumn: GrowthOrder
+		isHidden
+
+	column SharePrice
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: ccad0887-ace5-581a-8801-3731195757e0
+		summarizeBy: none
+		sourceColumn: SharePrice
+
+	partition SensitivityPerpetuity = m
+		mode: import
+		source =
+				let
+				    Source = Folder.Files(OutputsFolder),
+				    Files = Table.SelectRows(Source, each Text.Contains([Name], "_PBI_SensitivityPerpetuity_") and Text.Lower([Extension]) = ".csv"),
+				    Parsed = Table.AddColumn(Files, "Data", each Table.PromoteHeaders(Csv.Document([Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = true])),
+				    Empty = #table({"RunID", "WACC", "WACCOrder", "Growth", "GrowthOrder", "SharePrice"}, {}),
+				    Combined = if Table.RowCount(Parsed) = 0 then Empty else Table.Combine(Parsed[Data]),
+				    Typed = Table.TransformColumnTypes(Combined, {{"RunID", type text}, {"WACC", type text}, {"WACCOrder", type number}, {"Growth", type text}, {"GrowthOrder", type number}, {"SharePrice", type number}}, "en-US")
+				in
+				    Typed
+

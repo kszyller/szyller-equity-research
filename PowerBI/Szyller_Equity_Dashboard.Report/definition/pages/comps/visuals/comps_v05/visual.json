@@ -1,0 +1,208 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "comps_v05",
+  "position": {
+    "x": 20,
+    "y": 405,
+    "z": 5000,
+    "width": 1240,
+    "height": 300,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Peers"
+                    }
+                  },
+                  "Property": "Ticker"
+                }
+              },
+              "queryRef": "Peers.Ticker",
+              "nativeQueryRef": "Ticker"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Peers"
+                    }
+                  },
+                  "Property": "Peer Name"
+                }
+              },
+              "queryRef": "Peers.Peer Name",
+              "nativeQueryRef": "Company",
+              "displayName": "Company"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Peers"
+                    }
+                  },
+                  "Property": "Peer Market Cap ($mm)"
+                }
+              },
+              "queryRef": "Peers.Peer Market Cap ($mm)",
+              "nativeQueryRef": "Market cap ($mm)",
+              "displayName": "Market cap ($mm)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Peers"
+                    }
+                  },
+                  "Property": "EV / Revenue"
+                }
+              },
+              "queryRef": "Peers.EV / Revenue",
+              "nativeQueryRef": "EV / Revenue"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Peers"
+                    }
+                  },
+                  "Property": "EV / EBITDA"
+                }
+              },
+              "queryRef": "Peers.EV / EBITDA",
+              "nativeQueryRef": "EV / EBITDA"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Peers"
+                    }
+                  },
+                  "Property": "P / E"
+                }
+              },
+              "queryRef": "Peers.P / E",
+              "nativeQueryRef": "P / E"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Peers"
+                    }
+                  },
+                  "Property": "Revenue Growth (peers)"
+                }
+              },
+              "queryRef": "Peers.Revenue Growth (peers)",
+              "nativeQueryRef": "Revenue growth",
+              "displayName": "Revenue growth"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Peers"
+                    }
+                  },
+                  "Property": "EBITDA Margin (peers)"
+                }
+              },
+              "queryRef": "Peers.EBITDA Margin (peers)",
+              "nativeQueryRef": "EBITDA margin",
+              "displayName": "EBITDA margin"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Trading comparables'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1B2A47'"
+                    }
+                  }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

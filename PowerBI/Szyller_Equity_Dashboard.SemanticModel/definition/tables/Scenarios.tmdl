@@ -1,0 +1,104 @@
+table Scenarios
+	lineageTag: 0bf2c653-c76b-57e2-b07d-cb8ae81ddcca
+
+	measure 'Scenario Price Target' = VAR r = [Current Run] RETURN CALCULATE(SUM(Scenarios[PriceTarget]), Scenarios[RunID] = r)
+		formatString: \$#,##0
+		lineageTag: 530f27f3-f364-5a4b-8fd9-f37c5adc6e88
+
+	measure 'Scenario Total Return' = VAR r = [Current Run] RETURN CALCULATE(SUM(Scenarios[TotalReturn]), Scenarios[RunID] = r)
+		formatString: 0.0%
+		lineageTag: 64923427-5fd5-56ec-9382-809b0bb1d8cc
+
+	measure 'Scenario Revenue CAGR' = VAR r = [Current Run] RETURN CALCULATE(SUM(Scenarios[RevenueCAGR]), Scenarios[RunID] = r)
+		formatString: 0.0%
+		lineageTag: f401f162-131a-5074-8b99-551460721e4d
+
+	column RunID
+		dataType: string
+		lineageTag: de99d792-07c9-592f-b65f-29a6f6a3eac1
+		summarizeBy: none
+		sourceColumn: RunID
+
+	column Scenario
+		dataType: string
+		lineageTag: a96154b2-6939-5b76-ae1b-0557efe4059d
+		summarizeBy: none
+		sourceColumn: Scenario
+		sortByColumn: SortOrder
+
+	column SortOrder
+		dataType: int64
+		lineageTag: 078a5e85-f671-55d2-9b2b-ef4b21751dc8
+		summarizeBy: none
+		sourceColumn: SortOrder
+		isHidden
+
+	column RevenueCAGR
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: f0aa0545-5377-5443-8418-c60fa9a3523a
+		summarizeBy: none
+		sourceColumn: RevenueCAGR
+
+	column EBITDAMarginFY5
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: d1731add-3425-5ff3-8a70-2fe1baa2bff1
+		summarizeBy: none
+		sourceColumn: EBITDAMarginFY5
+
+	column TerminalGrowth
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: b547773d-4d9f-510e-9aed-9072bd625383
+		summarizeBy: none
+		sourceColumn: TerminalGrowth
+
+	column ExitMultiple
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 29dc10e9-b03b-51f2-a8b4-0480db4d8e82
+		summarizeBy: none
+		sourceColumn: ExitMultiple
+
+	column PricePerpetuity
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: b693e429-7934-57e2-a803-e8b1a4a4e30e
+		summarizeBy: none
+		sourceColumn: PricePerpetuity
+
+	column PriceExit
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 20303caa-aa3c-5cf1-a601-23b68de803bc
+		summarizeBy: none
+		sourceColumn: PriceExit
+
+	column PriceTarget
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: fb91f6ac-c50b-59a5-9c10-f26cfde6a796
+		summarizeBy: none
+		sourceColumn: PriceTarget
+
+	column TotalReturn
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: daadad30-2705-55f9-860b-81f7bedba877
+		summarizeBy: none
+		sourceColumn: TotalReturn
+
+	partition Scenarios = m
+		mode: import
+		source =
+				let
+				    Source = Folder.Files(OutputsFolder),
+				    Files = Table.SelectRows(Source, each Text.Contains([Name], "_PBI_Scenarios_") and Text.Lower([Extension]) = ".csv"),
+				    Parsed = Table.AddColumn(Files, "Data", each Table.PromoteHeaders(Csv.Document([Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = true])),
+				    Empty = #table({"RunID", "Scenario", "SortOrder", "RevenueCAGR", "EBITDAMarginFY5", "TerminalGrowth", "ExitMultiple", "PricePerpetuity", "PriceExit", "PriceTarget", "TotalReturn"}, {}),
+				    Combined = if Table.RowCount(Parsed) = 0 then Empty else Table.Combine(Parsed[Data]),
+				    Typed = Table.TransformColumnTypes(Combined, {{"RunID", type text}, {"Scenario", type text}, {"SortOrder", Int64.Type}, {"RevenueCAGR", type number}, {"EBITDAMarginFY5", type number}, {"TerminalGrowth", type number}, {"ExitMultiple", type number}, {"PricePerpetuity", type number}, {"PriceExit", type number}, {"PriceTarget", type number}, {"TotalReturn", type number}}, "en-US")
+				in
+				    Typed
+

@@ -1,0 +1,43 @@
+relationship 76cf86ab-f741-5b44-a008-02b651b8b7a5
+	fromColumn: Financials.RunID
+	toColumn: Company.RunID
+
+relationship 8c8a0b66-54a6-55df-9f4d-5c67656bb549
+	fromColumn: Valuation.RunID
+	toColumn: Company.RunID
+
+relationship 80c524c2-7659-5b80-9132-49b582010774
+	fromColumn: PTBuild.RunID
+	toColumn: Company.RunID
+
+relationship 5079b4e5-8a9c-59a8-8c9c-e968fecdf4f9
+	fromColumn: Scenarios.RunID
+	toColumn: Company.RunID
+
+relationship ea8fda99-a657-5cd0-bd8d-bb9fb75b82fc
+	fromColumn: SensitivityPerpetuity.RunID
+	toColumn: Company.RunID
+
+relationship 6bc74bcd-4ec8-5e37-94af-39dd7f39e495
+	fromColumn: SensitivityExit.RunID
+	toColumn: Company.RunID
+
+relationship d2f5a445-7e4e-5d00-b196-b1368645b274
+	fromColumn: Peers.RunID
+	toColumn: Company.RunID
+
+relationship 76b1162e-c93c-5a52-81c3-9150a86f42a0
+	fromColumn: PriceHistory.RunID
+	toColumn: Company.RunID
+
+relationship 7b836594-5a80-510b-b136-58cf13ed5a34
+	fromColumn: DataQuality.RunID
+	toColumn: Company.RunID
+
+relationship 5048e1da-9f0a-5311-884b-28d26ac2d87b
+	fromColumn: Checks.RunID
+	toColumn: Company.RunID
+
+relationship 6a07d7cf-e86c-5a77-a2d4-3b9208b5c9af
+	fromColumn: Sources.RunID
+	toColumn: Company.RunID

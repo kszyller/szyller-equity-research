@@ -1,0 +1,68 @@
+table Valuation
+	lineageTag: 2389400c-2af3-5566-94be-a303ced7e61d
+
+	measure 'Range Low' = VAR r = [Current Run] RETURN CALCULATE(SUM(Valuation[Low]), Valuation[RunID] = r)
+		formatString: \$#,##0
+		lineageTag: 23037cc2-67f6-54f5-bd0a-b939f6fd6e66
+
+	measure 'Range Width' = VAR r = [Current Run] RETURN CALCULATE(SUM(Valuation[High]) - SUM(Valuation[Low]), Valuation[RunID] = r)
+		formatString: \$#,##0
+		lineageTag: 2f931bd4-4f2f-50b4-bbeb-947478be97dc
+
+	measure 'Range High' = VAR r = [Current Run] RETURN CALCULATE(SUM(Valuation[High]), Valuation[RunID] = r)
+		formatString: \$#,##0
+		lineageTag: b4ff996e-d808-590e-82d1-321a35403304
+
+	column RunID
+		dataType: string
+		lineageTag: caae01be-7cef-5cba-8da1-2465dde257a2
+		summarizeBy: none
+		sourceColumn: RunID
+
+	column Method
+		dataType: string
+		lineageTag: fce6a67c-010f-5711-b0fa-321012444eb2
+		summarizeBy: none
+		sourceColumn: Method
+		sortByColumn: SortOrder
+
+	column SortOrder
+		dataType: int64
+		lineageTag: 7faa84b4-91f2-5d59-aec4-bb833d019605
+		summarizeBy: none
+		sourceColumn: SortOrder
+		isHidden
+
+	column Low
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: b6470fbb-5e36-5f0c-91fe-6971bee67134
+		summarizeBy: none
+		sourceColumn: Low
+
+	column High
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 4e7d4cb2-5557-545d-b7a7-dae69122b58a
+		summarizeBy: none
+		sourceColumn: High
+
+	column Detail
+		dataType: string
+		lineageTag: 3eba1321-904e-5c4b-9155-ea1a75acdf92
+		summarizeBy: none
+		sourceColumn: Detail
+
+	partition Valuation = m
+		mode: import
+		source =
+				let
+				    Source = Folder.Files(OutputsFolder),
+				    Files = Table.SelectRows(Source, each Text.Contains([Name], "_PBI_Valuation_") and Text.Lower([Extension]) = ".csv"),
+				    Parsed = Table.AddColumn(Files, "Data", each Table.PromoteHeaders(Csv.Document([Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = true])),
+				    Empty = #table({"RunID", "Method", "SortOrder", "Low", "High", "Detail"}, {}),
+				    Combined = if Table.RowCount(Parsed) = 0 then Empty else Table.Combine(Parsed[Data]),
+				    Typed = Table.TransformColumnTypes(Combined, {{"RunID", type text}, {"Method", type text}, {"SortOrder", Int64.Type}, {"Low", type number}, {"High", type number}, {"Detail", type text}}, "en-US")
+				in
+				    Typed
+

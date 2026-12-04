@@ -1,0 +1,63 @@
+table SensitivityExit
+	lineageTag: 0aa7e604-acf2-517c-83b5-9b942efbb8f5
+
+	measure 'Price (Exit Multiple)' = VAR r = [Current Run] RETURN CALCULATE(SUM(SensitivityExit[SharePrice]), SensitivityExit[RunID] = r)
+		formatString: \$#,##0
+		lineageTag: f39cad4d-1363-5e24-b725-2a3546df4c2c
+
+	column RunID
+		dataType: string
+		lineageTag: 8da29037-5e41-5eb4-966e-0b567406d133
+		summarizeBy: none
+		sourceColumn: RunID
+
+	column WACC
+		dataType: string
+		lineageTag: a5c00bd4-c925-57f1-bda6-f357e007d627
+		summarizeBy: none
+		sourceColumn: WACC
+		sortByColumn: WACCOrder
+
+	column WACCOrder
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 805edd85-ed99-52eb-806a-f9709188341e
+		summarizeBy: none
+		sourceColumn: WACCOrder
+		isHidden
+
+	column Multiple
+		dataType: string
+		lineageTag: e4db3c2d-8d2a-5fa4-be20-651c5246ee2b
+		summarizeBy: none
+		sourceColumn: Multiple
+		sortByColumn: MultipleOrder
+
+	column MultipleOrder
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 8e7afd12-b931-500b-841d-86c90ae3c708
+		summarizeBy: none
+		sourceColumn: MultipleOrder
+		isHidden
+
+	column SharePrice
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: b012fe42-84c3-5cd1-b78d-814effe6d366
+		summarizeBy: none
+		sourceColumn: SharePrice
+
+	partition SensitivityExit = m
+		mode: import
+		source =
+				let
+				    Source = Folder.Files(OutputsFolder),
+				    Files = Table.SelectRows(Source, each Text.Contains([Name], "_PBI_SensitivityExit_") and Text.Lower([Extension]) = ".csv"),
+				    Parsed = Table.AddColumn(Files, "Data", each Table.PromoteHeaders(Csv.Document([Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = true])),
+				    Empty = #table({"RunID", "WACC", "WACCOrder", "Multiple", "MultipleOrder", "SharePrice"}, {}),
+				    Combined = if Table.RowCount(Parsed) = 0 then Empty else Table.Combine(Parsed[Data]),
+				    Typed = Table.TransformColumnTypes(Combined, {{"RunID", type text}, {"WACC", type text}, {"WACCOrder", type number}, {"Multiple", type text}, {"MultipleOrder", type number}, {"SharePrice", type number}}, "en-US")
+				in
+				    Typed
+
